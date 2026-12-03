@@ -35,3 +35,6 @@ env/
 .ipynb_checkpoints/
 .coverage
 htmlcov/
+
+# Raw Strava export: personal data (contacts, logins, GPS). Never publish.
+data/raw/
