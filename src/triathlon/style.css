@@ -142,9 +142,33 @@ h3 {
 }
 
 /* The first chart, with room for the label that opens over a dot */
+/* The small title above the top left of each chart, with space around it */
+.axis-title {
+  margin: 24px 0 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #a8a49a;
+}
+
+.panel .axis-title {
+  margin: 8px 0 -4px;
+}
+
 .chart-wrap {
   position: relative;
-  margin-top: 16px;
+  margin-top: 12px;
+}
+
+/* Each chart fades in the first time it comes into view (main.js adds .shown) */
+.chart-km,
+.chart-predict {
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.chart-km.shown,
+.chart-predict.shown {
+  opacity: 1;
 }
 
 .chart-km {
@@ -393,6 +417,11 @@ h3 {
 @media (prefers-reduced-motion: reduce) {
   .rise {
     animation: none;
+  }
+
+  .chart-km,
+  .chart-predict {
+    transition: none;
   }
 }
 

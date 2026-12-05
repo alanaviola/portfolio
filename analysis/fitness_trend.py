@@ -357,6 +357,19 @@ def main():
         f"The {check['date']} check is a single run, so it can reveal a big miss but cannot "
         "prove the model is right.",
     ]
+    # Step 13b: the same limits for the website, at most four, in plain language:
+    # no model numbers, no statistics words. Dates and counts still come from the data.
+    last_run = data["date"].max()
+    limits_plain = [
+        f"My data only covers {first_run:%-d %B} to {last_run:%-d %B %Y}, about "
+        f"{round((last_run - first_run).days / 7)} weeks, so a trend can come from a few good or bad days.",
+        f"My heart rate was only recorded from {watch['date'].min():%-d %B}, "
+        f"on {watch['activity_id'].nunique()} runs.",
+        "Easy runs and hard runs are mixed together, and the data can't tell which was which.",
+        f"The {RACE_KM} km estimate is for a fresh run. In the triathlon I run it after swimming "
+        "and cycling, and I have no data for that yet.",
+    ]
+
     print("\nWhat it means:")
     for sentence in meaning:
         print(" -", sentence)
@@ -381,6 +394,7 @@ def main():
         "straight_line_check": straight,
         "meaning": meaning,
         "limits": limits,
+        "limits_plain": limits_plain,
     }
     OUT_PATH.write_text(json.dumps(result, indent=2, ensure_ascii=False))
     print(f"\nSaved {OUT_PATH.relative_to(PROJECT)}")

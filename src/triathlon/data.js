@@ -126,6 +126,6 @@ export function loadData() {
     months: monthMarkers(dots, trend.model_months_vs_august.coefficients),
     estimate: { time: estimate.time_s, low: estimate.interval_low_s, high: estimate.interval_high_s },
     ran: { date: check.date, km: check.distance_km, time: check.actual_time_s },
-    limits: trend.limits,
+    limits: trend.limits_plain.slice(0, 4), // at most four, in plain language
   }
 }

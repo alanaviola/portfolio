@@ -220,3 +220,21 @@ new ResizeObserver(() => {
 new ResizeObserver(() => {
   if (panel.open) updatePrediction()
 }).observe(predictCanvas)
+
+// Fades each chart in the first time at least a fifth of it is on screen. The prediction
+// chart first appears when the panel opens. Browsers without IntersectionObserver
+// show both charts straight away.
+const fadeIn = !('IntersectionObserver' in window)
+  ? { observe: (el) => el.classList.add('shown') }
+  : new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          entry.target.classList.add('shown')
+          fadeIn.unobserve(entry.target)
+        }
+      },
+      { threshold: 0.2 },
+    )
+fadeIn.observe(kmCanvas)
+fadeIn.observe(predictCanvas)
