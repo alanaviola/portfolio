@@ -87,6 +87,27 @@ body {
   color: #f5f2ea;
 }
 
+/* Contact section, below the homepage */
+.contact {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 15vh 5vw;
+}
+
+.contact h2 {
+  margin: 0 0 16px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(32px, 4vw, 56px);
+  letter-spacing: -1px;
+  color: #f5f2ea;
+}
+
+.contact p {
+  margin: 0;
+  color: #a8a49a;
+}
+
 /* Narrow screens: name at the top, menu below it */
 @media (max-width: 699px) {
   .hero {
