@@ -1,6 +1,9 @@
 // The zoom panel: clicking Projects, CV or Contact flies the camera in and swaps the menu
-// for a panel with the four lanes and a detail card. "← back to the track" or Escape
-// flies back out. track is what startTrack() returned: { zoomIn(lane), zoomOut() }.
+// for a panel. Projects shows the three project lanes and a detail card; CV shows only the
+// CV card; Contact shows the contact card. "← back to the track" or Escape flies back out.
+// track is what startTrack() returned: { zoomIn(lane), zoomOut() }.
+
+const CV_LANE = '3' // the CV is the fourth lane on the track (numbered from 0)
 
 // Connects the menu, the panel and the keyboard to the track.
 export function setupPanel(track) {
@@ -8,6 +11,7 @@ export function setupPanel(track) {
   const menu = document.querySelector('.menu')
   const panel = document.querySelector('.panel')
   const back = panel.querySelector('.back')
+  const laneList = panel.querySelector('.lanes')
   const laneButtons = [...panel.querySelectorAll('.lane')]
   const cards = [...panel.querySelectorAll('.card')]
   let opener = null // the menu button that opened the panel, to give focus back to it
@@ -22,19 +26,17 @@ export function setupPanel(track) {
   }
 
   // Opens the panel for a lane ("0" to "3") or for "contact", flies the camera in,
-  // and moves keyboard focus into the panel.
+  // and moves keyboard focus into the panel: to the selected project lane if there is one,
+  // otherwise to the back button. The lane list is hidden for the CV.
   function openPanel(key) {
     showCard(key)
+    laneList.hidden = key === CV_LANE
     menu.hidden = true
     panel.hidden = false
     hero.classList.add('zoomed')
-    if (key === 'contact') {
-      track.zoomIn()
-      back.focus()
-    } else {
-      track.zoomIn(Number(key))
-      laneButtons[Number(key)].focus()
-    }
+    track.zoomIn(key === 'contact' ? undefined : Number(key))
+    const selected = laneButtons.find((button) => button.dataset.lane === key)
+    ;(selected && !laneList.hidden ? selected : back).focus()
   }
 
   // Closes the panel, flies the camera back out, and gives focus back to the menu.
@@ -68,9 +70,4 @@ export function setupPanel(track) {
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !panel.hidden) closePanel()
   })
-
-  // The "Open →" links go nowhere yet: stop them from jumping to the top of the page.
-  for (const link of panel.querySelectorAll('.card-open')) {
-    link.addEventListener('click', (event) => event.preventDefault())
-  }
 }

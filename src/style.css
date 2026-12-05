@@ -109,6 +109,10 @@ body {
   gap: 8px;
 }
 
+.lanes[hidden] {
+  display: none;
+}
+
 .lane {
   width: 100%;
   min-height: 44px;
@@ -180,30 +184,17 @@ body {
   color: #a8a49a;
 }
 
-.card-open {
-  display: inline-block;
-  margin-top: 6px;
-  padding: 12px 0;
-  font-size: 14px;
-  color: #f5f2ea;
-  text-decoration: none;
-}
-
 .card-title + .card-text {
   margin-top: 8px;
 }
 
-.card-text:last-child {
+/* A little space under the last line of every card */
+.card > :last-child {
   margin-bottom: 8px;
 }
 
-.card-open:hover {
-  color: #f1cf7a;
-}
-
 .back:focus-visible,
-.lane:focus-visible,
-.card-open:focus-visible {
+.lane:focus-visible {
   outline: 2px solid #f1cf7a;
   outline-offset: 2px;
 }
