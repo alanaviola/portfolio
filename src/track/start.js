@@ -74,13 +74,15 @@ export function startTrack(canvas, textElements) {
     // Measure the free space around the visible text. With the menu showing, that gives the
     // overview; with the panel showing, it gives the zoomed-in centre. Each one is kept as it
     // was while the other is on screen, so the flight in both directions has both ends.
-    const free = fitView(width, height, textBoxes(canvas, textElements))
+    const boxes = textBoxes(canvas, textElements)
+    const free = fitView(width, height, boxes)
     if (zoomTarget === 0 || !overview) overview = free
     if (zoomTarget === 1 || !zoomSpot) zoomSpot = free
 
-    // Stars first, so the band and the runner always cover them. They fade to half
-    // strength as the camera flies in, and stand still with "reduce motion" on.
-    drawStars(ctx, stars, width, height, now / 1000, 1 - 0.5 * m, reduceMotion.matches)
+    // Glitter first, so the band and the runner always cover it. It fades to half
+    // strength as the camera flies in, stands still with "reduce motion" on,
+    // and never appears on top of the menu or the name (the same boxes as above).
+    drawStars(ctx, stars, width, height, now / 1000, 1 - 0.5 * m, reduceMotion.matches, boxes)
 
     // Blend the two cameras and the two views by m, then draw.
     const far = orbitShot(azimuth + leanX * 0.25, Math.max(0.08, ELEVATION + leanY * 0.1))
