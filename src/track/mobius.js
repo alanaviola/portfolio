@@ -50,3 +50,10 @@ export function nrm(u, v, phase) {
   const across = sub(pt(u, v + e, phase), pt(u, v - e, phase))
   return normalize(cross(along, across))
 }
+
+// The direction along the track at one point: "forward" for the runner. We take a tiny
+// step forward and a tiny step back and look at the arrow between them.
+export function tan(u, v, phase) {
+  const e = 0.001
+  return normalize(sub(pt(u + e, v, phase), pt(u - e, v, phase)))
+}

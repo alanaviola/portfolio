@@ -1,15 +1,17 @@
 import { TAU, HALF_WIDTH, LANES, SEGMENTS, pt, nrm, dot } from './mobius.js'
 import { project } from './camera.js'
+import { runnerPlace, laneGlow, drawRunner } from './runner.js'
 
 const TRACK_COLOR = [0x24, 0x47, 0xb8] // #2447b8 as red, green, blue
+const GLOW_COLOR = [241, 207, 122] // #f1cf7a, the runner's gold
 const LIGHT = [0.35, 0.3, 0.89] // the direction the light comes from
 const LANE_WIDTH = (HALF_WIDTH * 2) / LANES
 const GRAIN_SIZE = 160
 
-// Draws the whole band. Three steps: project every tile corner to the screen,
-// sort the tiles from far to near, then paint them in that order so near tiles
-// cover far ones (the "painter's algorithm", since we have no 3D library to do it).
-export function drawBand(ctx, camera, view, phase) {
+// Draws the whole band with the runner on it. Three steps: project every tile corner to the
+// screen, sort the tiles (and the runner) from far to near, then paint them in that order so
+// near things cover far ones (the "painter's algorithm", since we have no 3D library to do it).
+export function drawBand(ctx, camera, view, phase, runner) {
   // 1. Every corner of every tile: SEGMENTS + 1 rows around, LANES + 1 lines across.
   const corners = []
   for (let i = 0; i <= SEGMENTS; i++) {
@@ -27,25 +29,42 @@ export function drawBand(ctx, camera, view, phase) {
       const c = corners[(i + 1) * (LANES + 1) + j + 1]
       const d = corners[i * (LANES + 1) + j + 1]
       if (!a || !b || !c || !d) continue
-      const normal = nrm(((i + 0.5) * TAU) / SEGMENTS, -HALF_WIDTH + (j + 0.5) * LANE_WIDTH, phase)
+      const u = ((i + 0.5) * TAU) / SEGMENTS
+      const normal = nrm(u, -HALF_WIDTH + (j + 0.5) * LANE_WIDTH, phase)
       tiles.push({
         corners: [a, b, c, d],
         depth: (a[2] + b[2] + c[2] + d[2]) / 4,
         shade: 0.4 + 0.6 * Math.abs(dot(normal, LIGHT)),
+        glow: laneGlow(runner, u, j),
       })
     }
   }
+
+  // The runner joins the list as one more item, at the depth of its feet on the track,
+  // pulled very slightly toward the camera so the tile it stands on doesn't cover it.
+  const place = runnerPlace(runner, phase)
+  const feet = project(place.position, camera, view)
+  if (feet) tiles.push({ runner: true, depth: feet[2] - 0.03 })
+
   tiles.sort((x, y) => y.depth - x.depth)
 
   // 3. Paint far to near.
-  for (const tile of tiles) drawTile(ctx, tile, view.focal)
+  for (const tile of tiles) {
+    if (tile.runner) drawRunner(ctx, place, runner, camera, view)
+    else drawTile(ctx, tile, view.focal)
+  }
 }
 
-// Paints one tile: blue, darker when it faces away from the light, with white lane
-// lines along its two long edges. Lines get thinner further away.
+// Paints one tile: blue, darker when it faces away from the light, mixed with gold where
+// the runner's trail or glow is, and with white lane lines along its two long edges.
+// Lines get thinner further away.
 function drawTile(ctx, tile, focal) {
   const [a, b, c, d] = tile.corners
-  const color = `rgb(${TRACK_COLOR.map((x) => Math.round(x * tile.shade)).join(',')})`
+  const rgb = TRACK_COLOR.map((x, k) => {
+    const lit = x * tile.shade
+    return Math.round(lit + (GLOW_COLOR[k] - lit) * tile.glow)
+  })
+  const color = `rgb(${rgb.join(',')})`
 
   ctx.beginPath()
   ctx.moveTo(a[0], a[1])

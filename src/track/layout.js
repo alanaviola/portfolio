@@ -1,30 +1,43 @@
-import { TAU, HALF_WIDTH, SEGMENTS, pt } from './mobius.js'
+import { TAU, HALF_WIDTH, SEGMENTS, pt, nrm } from './mobius.js'
 import { orbitCamera, project, ELEVATION } from './camera.js'
+import { RUNNER_REACH } from './runner.js'
 
-const GAP = 24 // pixels of empty space kept between the band and the text
+const GAP = 24 // pixels of empty space kept between the band (and runner) and the text
 
 let reach = null // how far the band can reach from its centre, measured once
 
-// Measures, once, how far the band can ever reach from its centre on screen, to the left,
-// right, top and bottom, for every camera angle, twist and pointer lean it can have.
+// Measures, once, how far the band and the runner can ever reach from the centre on screen,
+// to the left, right, top and bottom, for every camera angle, twist and pointer lean.
 // The numbers are per unit of focal length, so they work for any screen size.
-// Only the two outer edges are measured: the inner lane lines always lie between them.
+// We test the track's two outer edges (the lanes always lie between them), plus a point
+// above and below each edge as high as the runner, since the runner sticks out of the surface.
 function measureReach() {
+  const points = []
+  for (let p = 0; p < 8; p++) {
+    const phase = (p * Math.PI) / 8
+    for (let i = 0; i < SEGMENTS; i++) {
+      for (const v of [-HALF_WIDTH, HALF_WIDTH]) {
+        const u = (i * TAU) / SEGMENTS
+        const edge = pt(u, v, phase)
+        const up = nrm(u, v, phase)
+        points.push(edge)
+        points.push(edge.map((x, k) => x + up[k] * RUNNER_REACH))
+        points.push(edge.map((x, k) => x - up[k] * RUNNER_REACH))
+      }
+    }
+  }
+
   const result = { left: 0, right: 0, up: 0, down: 0 }
   const view = { cx: 0, cy: 0, focal: 1 }
   for (let a = 0; a < 48; a++) {
     for (const elevation of [ELEVATION - 0.1, ELEVATION, ELEVATION + 0.1]) {
       const camera = orbitCamera((a * TAU) / 48, elevation)
-      for (let p = 0; p < 8; p++) {
-        for (let i = 0; i < SEGMENTS; i++) {
-          for (const v of [-HALF_WIDTH, HALF_WIDTH]) {
-            const s = project(pt((i * TAU) / SEGMENTS, v, (p * Math.PI) / 8), camera, view)
-            result.left = Math.max(result.left, -s[0])
-            result.right = Math.max(result.right, s[0])
-            result.up = Math.max(result.up, -s[1])
-            result.down = Math.max(result.down, s[1])
-          }
-        }
+      for (const point of points) {
+        const s = project(point, camera, view)
+        result.left = Math.max(result.left, -s[0])
+        result.right = Math.max(result.right, s[0])
+        result.up = Math.max(result.up, -s[1])
+        result.down = Math.max(result.down, s[1])
       }
     }
   }

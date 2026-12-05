@@ -1,6 +1,7 @@
 import { orbitCamera, ELEVATION } from './camera.js'
 import { fitView } from './layout.js'
 import { drawBand, makeGrain, drawGrain } from './render.js'
+import { createRunner, moveRunner } from './runner.js'
 
 const SPIN = 0.2 // how fast the camera circles the band (radians per second)
 const TWIST = 0.1 // how fast the twist travels along the band
@@ -13,6 +14,7 @@ export function startTrack(canvas, textElements) {
   const ctx = canvas.getContext('2d')
   const grain = makeGrain()
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const runner = createRunner()
 
   let azimuth = 0.6 // where the camera starts on its circle
   let phase = 0 // how far the twist has travelled
@@ -52,13 +54,14 @@ export function startTrack(canvas, textElements) {
     const speed = reduceMotion.matches ? REDUCED_SPEED : 1
     azimuth += dt * SPIN * speed
     phase += dt * TWIST * speed
+    moveRunner(runner, dt, speed)
     leanX += (pointerX - leanX) * Math.min(1, dt * 3)
     leanY += (pointerY - leanY) * Math.min(1, dt * 3)
 
     // Camera with the lean toward the pointer, then the band's place and size on screen.
     const camera = orbitCamera(azimuth + leanX * 0.25, Math.max(0.08, ELEVATION + leanY * 0.1))
     const view = fitView(width, height, textBoxes(canvas, textElements))
-    if (view.focal > 20) drawBand(ctx, camera, view, phase)
+    if (view.focal > 20) drawBand(ctx, camera, view, phase, runner)
 
     // Film grain: new random offset every 3 frames (every 15 with reduce motion on).
     frameCount++
