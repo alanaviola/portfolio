@@ -12,14 +12,14 @@ const TAU = Math.PI * 2
 
 // Makes the stars once, each with its own place, size and rhythm.
 // x and y are fractions of the screen (0 to 1), so the same stars fill any screen size,
-// on phones and on desktops. speed says how fast it twinkles (one full rhythm every 12 to 24
+// on phones and on desktops. speed says how fast it twinkles (one full rhythm every 30 to 60
 // seconds) and start where in its rhythm it begins, so no two stars pulse together.
 export function createStars(count = STAR_COUNT) {
   return Array.from({ length: count }, () => ({
     x: Math.random(),
     y: Math.random(),
     radius: 0.5 + Math.random() * 0.9, // 0.5 to 1.4 pixels
-    speed: TAU / (12 + Math.random() * 12),
+    speed: TAU / (30 + Math.random() * 30),
     start: Math.random() * TAU,
   }))
 }
