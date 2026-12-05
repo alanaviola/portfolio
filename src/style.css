@@ -28,6 +28,7 @@ body {
 }
 
 .menu,
+.panel,
 .name {
   position: relative;
   z-index: 1;
@@ -68,6 +69,145 @@ body {
   outline-offset: 4px;
 }
 
+/* Zoom panel: takes the menu's place while the camera is zoomed in.
+   Semi-transparent black behind each part keeps it readable over the track. */
+.panel {
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.back {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-bottom: 8px;
+  padding: 0 16px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  color: #f5f2ea;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.back:hover {
+  border-color: #f1cf7a;
+}
+
+.lanes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lane {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f5f2ea;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lane:hover {
+  border-color: #f1cf7a;
+}
+
+.lane[aria-pressed='true'] {
+  border-color: #f1cf7a;
+  color: #f1cf7a;
+}
+
+.lane-num {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.lane-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 20px;
+}
+
+.card {
+  margin-top: 6px;
+  padding: 12px 12px 4px 14px;
+  background: rgba(0, 0, 0, 0.55);
+  border-left: 2px solid #f1cf7a;
+}
+
+.card-label {
+  margin: 0;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  color: #f1cf7a;
+}
+
+.card-title {
+  margin: 0;
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 20px;
+  color: #f1cf7a;
+}
+
+.card-text {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #cfcabd;
+}
+
+.card-meta {
+  margin: 10px 0 0;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  color: #a8a49a;
+}
+
+.card-open {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 12px 0;
+  font-size: 14px;
+  color: #f5f2ea;
+  text-decoration: none;
+}
+
+.card-title + .card-text {
+  margin-top: 8px;
+}
+
+.card-text:last-child {
+  margin-bottom: 8px;
+}
+
+.card-open:hover {
+  color: #f1cf7a;
+}
+
+.back:focus-visible,
+.lane:focus-visible,
+.card-open:focus-visible {
+  outline: 2px solid #f1cf7a;
+  outline-offset: 2px;
+}
+
 /* Name */
 .name {
   margin: 0;
@@ -97,5 +237,17 @@ body {
   .name {
     order: -1;
     text-align: left;
+  }
+
+  /* The panel takes the menu's place at the bottom, full width.
+     Tighter spacing while zoomed, so the taller panel fits on small phones. */
+  .panel {
+    width: 100%;
+  }
+
+  .hero.zoomed {
+    gap: 24px;
+    padding-top: 32px;
+    padding-bottom: 32px;
   }
 }

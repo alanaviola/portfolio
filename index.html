@@ -16,16 +16,83 @@
       <canvas
         id="track"
         role="img"
-        aria-label="A running track twisted into a Möbius band, slowly turning"
+        aria-label="A running track twisted into a Möbius band, slowly turning, with one runner on it"
       ></canvas>
 
       <nav class="menu" aria-label="Main">
         <ul>
-          <li><button type="button" class="menu-item">Projects</button></li>
-          <li><button type="button" class="menu-item">CV</button></li>
-          <li><button type="button" class="menu-item">Contact</button></li>
+          <li><button type="button" class="menu-item" data-open="0">Projects</button></li>
+          <li><button type="button" class="menu-item" data-open="3">CV</button></li>
+          <li><button type="button" class="menu-item" data-open="contact">Contact</button></li>
         </ul>
       </nav>
+
+      <div class="panel" hidden>
+        <button type="button" class="back">← back to the track</button>
+
+        <ul class="lanes" aria-label="Lanes">
+          <li>
+            <button type="button" class="lane" data-lane="0" aria-pressed="false">
+              <span class="lane-num">01</span> <span class="lane-title">Strava analysis</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lane" data-lane="1" aria-pressed="false">
+              <span class="lane-num">02</span> <span class="lane-title">Run planner</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lane" data-lane="2" aria-pressed="false">
+              <span class="lane-num">03</span> <span class="lane-title">Rocket launch map</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lane" data-lane="3" aria-pressed="false">
+              <span class="lane-num">04</span> <span class="lane-title">CV</span>
+            </button>
+          </li>
+        </ul>
+
+        <div class="cards" aria-live="polite">
+          <article class="card" data-card="0" hidden>
+            <p class="card-label">data analysis</p>
+            <p class="card-text">
+              Am I actually getting faster? 35 runs and 222 km of my own data, tested against
+              weather, heart rate and the kind of run.
+            </p>
+            <a class="card-open" href="#">Open →</a>
+          </article>
+          <article class="card" data-card="1" hidden>
+            <p class="card-label">app</p>
+            <p class="card-text">
+              Suggests my next run from the weather, my free time, last week's form and my goal.
+            </p>
+            <p class="card-meta">in progress</p>
+            <a class="card-open" href="#">Open →</a>
+          </article>
+          <article class="card" data-card="2" hidden>
+            <p class="card-label">app</p>
+            <p class="card-text">
+              Every upcoming launch in your own time zone, where to watch it, and how likely it
+              is to slip.
+            </p>
+            <p class="card-meta">coming in January</p>
+            <a class="card-open" href="#">Open →</a>
+          </article>
+          <article class="card" data-card="3" hidden>
+            <p class="card-label">about me</p>
+            <p class="card-text">[ONE LINE ABOUT MY STUDIES AND WORK]</p>
+            <p class="card-meta">PDF, one page</p>
+            <a class="card-open" href="#">Open →</a>
+          </article>
+          <article class="card" data-card="contact" hidden>
+            <h2 class="card-title">Contact</h2>
+            <p class="card-text">[EMAIL]</p>
+            <p class="card-text">[LINKEDIN]</p>
+            <p class="card-text">[GITHUB]</p>
+          </article>
+        </div>
+      </div>
 
       <h1 class="name">Alana<br />Viola</h1>
     </section>

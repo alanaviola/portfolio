@@ -3,6 +3,8 @@ import { project } from './camera.js'
 
 export const RUNNER_SPEED = 0.4 // how far around the loop per second (in radians of u)
 const SIZE = 1.3 // size factor from the mockup
+const ZOOM_SIZE = 0.95 // the runner is drawn a bit smaller when the camera is close
+const GLIDE = 3 // how quickly the runner glides sideways to a new lane
 const LEAN = 0.2 // forward lean of the body, as an angle
 const GOLD = '#f1cf7a'
 const GOLD_DARK = '#b9975a' // for the far-side arm and leg, so the figure looks 3D
@@ -13,13 +15,16 @@ export const RUNNER_REACH = 0.2 * SIZE
 
 // Creates the runner. distance is how far it has run around the loop (it keeps growing:
 // one lap is 2π). Lanes are numbered 0 to 3, so lane 2 for people is lane 1 here.
+// v is where the runner is across the track right now; it glides toward its lane.
 export function createRunner() {
-  return { distance: 0, lane: 1 }
+  return { distance: 0, lane: 1, v: laneCentre(1) }
 }
 
-// Moves the runner forward. speed is 1 normally and 0.2 with "reduce motion" on.
+// Moves the runner forward, and a little sideways toward its lane if it has just changed lane.
+// speed is 1 normally and 0.2 with "reduce motion" on.
 export function moveRunner(runner, dt, speed) {
   runner.distance += dt * RUNNER_SPEED * speed
+  runner.v += (laneCentre(runner.lane) - runner.v) * Math.min(1, dt * GLIDE)
 }
 
 // The middle of a lane, as a value of v (how far across the track).
@@ -33,7 +38,7 @@ function laneCentre(lane) {
 // flipped to the other side after one lap, and flips back after the next.
 export function runnerPlace(runner, phase) {
   const u = runner.distance
-  const v = laneCentre(runner.lane)
+  const v = runner.v
   const up = nrm(u, v, phase)
   const forward = tan(u, v, phase)
   return { position: pt(u, v, phase), up, forward, side: cross(up, forward) }
@@ -41,9 +46,10 @@ export function runnerPlace(runner, phase) {
 
 // How much gold to mix into one tile of the track (0 = none): a soft trail on the lane
 // behind the runner that fades out, and a faint glow on the lane just ahead.
+// zoom (0 to 1) changes the balance: up close the trail is softer and the glow ahead stronger.
 // Tiles are drawn for u from 0 to 2π. Where the loop closes, the band's half twist means
 // lane j carries on as lane 3 − j, so we use the mirrored lane on the other side of that seam.
-export function laneGlow(runner, tileU, tileLane) {
+export function laneGlow(runner, tileU, tileLane, zoom) {
   const mirror = (lane) => LANES - 1 - lane
   const here = ((runner.distance % TAU) + TAU) % TAU // the runner's u within this lap
   const oddLap = Math.floor(runner.distance / TAU) % 2 === 1
@@ -53,10 +59,11 @@ export function laneGlow(runner, tileU, tileLane) {
 
   let glow = 0
   if (ahead < 1.5 && tileLane === (tileU < here ? mirror(lane) : lane)) {
-    glow = 0.08 * (1 - ahead / 1.5)
+    glow = (0.08 + 0.1 * zoom) * (1 - ahead / 1.5)
   }
   if (behind < 1.3 && tileLane === (tileU > here ? mirror(lane) : lane)) {
-    glow = Math.max(glow, 0.32 * Math.pow(1 - behind / 1.3, 1.6))
+    const strength = 0.32 * (1 - zoom) + 0.18 * zoom
+    glow = Math.max(glow, strength * Math.pow(1 - behind / 1.3, 1.6))
   }
   return glow
 }
@@ -86,6 +93,7 @@ function armPose(p) {
 // runner's own forward, up and side directions, so the figure follows the twist of the band.
 export function drawRunner(ctx, place, runner, camera, view) {
   const { position: P, up: N, forward: T, side: S } = place
+  const size = runnerSize(view.zoom)
   const cycle = runner.distance * 20 // where we are in the running cycle
   const leg1 = legPose(cycle)
   const leg2 = legPose(cycle + Math.PI) // the other leg is half a cycle later
@@ -93,10 +101,10 @@ export function drawRunner(ctx, place, runner, camera, view) {
   const arm2 = armPose(cycle + Math.PI)
   const hip = 0.004 - Math.min(leg1.fn, leg2.fn) // hip height so the lower foot touches the track
 
-  // A point on the body: t forward, n up, s sideways, scaled by SIZE, then projected to the screen.
+  // A point on the body: t forward, n up, s sideways, scaled by size, then projected to the screen.
   const at = (t, n, s) =>
     project(
-      [0, 1, 2].map((k) => P[k] + (N[k] * n + T[k] * t + S[k] * s) * SIZE),
+      [0, 1, 2].map((k) => P[k] + (N[k] * n + T[k] * t + S[k] * s) * size),
       camera,
       view,
     )
@@ -121,7 +129,7 @@ export function drawRunner(ctx, place, runner, camera, view) {
   if (Object.values(points).some((p) => !p)) return // part of the runner is behind the camera
 
   const p = points
-  const limb = Math.max(1.6, (view.focal * 0.013 * SIZE) / p.hip[2]) // thinner when further away
+  const limb = Math.max(1.6, (view.focal * 0.013 * size) / p.hip[2]) // thinner when further away
   ctx.save()
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
@@ -132,11 +140,16 @@ export function drawRunner(ctx, place, runner, camera, view) {
   stroke(ctx, [p.hip, p.neck], GOLD, limb * 1.7)
   ctx.fillStyle = GOLD
   ctx.beginPath()
-  ctx.arc(p.head[0], p.head[1], Math.max(2.2, (view.focal * 0.016 * SIZE) / p.head[2]), 0, TAU)
+  ctx.arc(p.head[0], p.head[1], Math.max(2.2, (view.focal * 0.016 * size) / p.head[2]), 0, TAU)
   ctx.fill()
   stroke(ctx, [p.hip, p.knee1, p.foot1], GOLD, limb)
   stroke(ctx, [p.neck, p.elbow1, p.hand1], GOLD, limb * 0.8)
   ctx.restore()
+}
+
+// The runner's size: 1.3 seen from afar, shrinking to 0.95 as the camera zooms in (zoom 0 to 1).
+function runnerSize(zoom) {
+  return SIZE + (ZOOM_SIZE - SIZE) * zoom
 }
 
 // Draws a line through a list of screen points (a limb with a joint in the middle).

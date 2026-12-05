@@ -35,7 +35,8 @@ export function drawBand(ctx, camera, view, phase, runner) {
         corners: [a, b, c, d],
         depth: (a[2] + b[2] + c[2] + d[2]) / 4,
         shade: 0.4 + 0.6 * Math.abs(dot(normal, LIGHT)),
-        glow: laneGlow(runner, u, j),
+        glow: laneGlow(runner, u, j, view.zoom),
+        fog: fog((a[2] + b[2] + c[2] + d[2]) / 4, view.zoom),
       })
     }
   }
@@ -55,14 +56,21 @@ export function drawBand(ctx, camera, view, phase, runner) {
   }
 }
 
-// Paints one tile: blue, darker when it faces away from the light, mixed with gold where
-// the runner's trail or glow is, and with white lane lines along its two long edges.
-// Lines get thinner further away.
+// Fog for the zoomed-in view: how bright a tile at this depth still is (1 = fully, down to
+// 0.16 = mostly faded into the black). Seen from afar (zoom 0) there is no fog at all.
+function fog(depth, zoom) {
+  const faded = Math.max(0.16, Math.min(1, 1.25 - depth * 0.42))
+  return 1 - zoom + zoom * faded
+}
+
+// Paints one tile: blue, darker when it faces away from the light or is far away in the fog,
+// mixed with gold where the runner's trail or glow is, and with white lane lines along its
+// two long edges. Lines get thinner further away.
 function drawTile(ctx, tile, focal) {
   const [a, b, c, d] = tile.corners
   const rgb = TRACK_COLOR.map((x, k) => {
-    const lit = x * tile.shade
-    return Math.round(lit + (GLOW_COLOR[k] - lit) * tile.glow)
+    const lit = x * tile.shade * tile.fog
+    return Math.round(lit + (GLOW_COLOR[k] - lit) * tile.glow * tile.fog)
   })
   const color = `rgb(${rgb.join(',')})`
 
@@ -78,7 +86,7 @@ function drawTile(ctx, tile, focal) {
   ctx.lineWidth = 0.8
   ctx.stroke()
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.85)'
+  ctx.strokeStyle = `rgba(255,255,255,${(0.85 * tile.fog).toFixed(2)})`
   ctx.lineWidth = Math.max(0.6, Math.min(3, (focal * 0.0045) / tile.depth))
   ctx.beginPath()
   ctx.moveTo(a[0], a[1])

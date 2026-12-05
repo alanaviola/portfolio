@@ -1,27 +1,34 @@
-import { orbitCamera, ELEVATION } from './camera.js'
+import { orbitShot, chaseShot, blendShots, aim, blendView, ease, ELEVATION } from './camera.js'
 import { fitView } from './layout.js'
 import { drawBand, makeGrain, drawGrain } from './render.js'
 import { createRunner, moveRunner } from './runner.js'
 
 const SPIN = 0.2 // how fast the camera circles the band (radians per second)
 const TWIST = 0.1 // how fast the twist travels along the band
+const FLIGHT = 2.2 // how quickly the camera flies between overview and chase (about one second)
 const GRAIN_STRENGTH = 0.1
 const REDUCED_SPEED = 0.2 // with "reduce motion" on, everything moves at 20% speed
 
-// Starts the animation on the canvas. textElements are the menu and the name:
-// the band is sized so it never touches them.
+// Starts the animation on the canvas. textElements are the menu, the panel and the name;
+// only the visible ones count. In the overview the band is sized so it never touches them,
+// and the zoomed-in picture is centred in the free space between them.
+// Returns two controls for the panel: zoomIn(lane) and zoomOut().
 export function startTrack(canvas, textElements) {
   const ctx = canvas.getContext('2d')
   const grain = makeGrain()
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   const runner = createRunner()
 
-  let azimuth = 0.6 // where the camera starts on its circle
+  let azimuth = 0.6 // where the overview camera starts on its circle
   let phase = 0 // how far the twist has travelled
   let pointerX = 0 // pointer position, -1 (left/top) to 1 (right/bottom)
   let pointerY = 0
   let leanX = 0 // the lean follows the pointer slowly, so it feels gentle
   let leanY = 0
+  let zoomTarget = 0 // 0 = overview wanted, 1 = chase camera wanted
+  let flight = 0 // where the camera is between the two right now, 0 to 1
+  let overview = null // where the band sits in the overview (kept while zoomed in)
+  let zoomSpot = null // centre of the free space next to the panel (kept while zoomed out)
   let frameCount = 0
   let grainX = 0
   let grainY = 0
@@ -50,17 +57,31 @@ export function startTrack(canvas, textElements) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, width, height)
 
-    // Move everything forward in time.
+    // The flight: move "flight" toward the target. With reduce motion on, cut straight there.
+    if (reduceMotion.matches) flight = zoomTarget
+    else flight += (zoomTarget - flight) * Math.min(1, dt * FLIGHT)
+    const m = ease(flight)
+
+    // Move everything forward in time. The twist pauses while zoomed in.
     const speed = reduceMotion.matches ? REDUCED_SPEED : 1
     azimuth += dt * SPIN * speed
-    phase += dt * TWIST * speed
+    phase += dt * TWIST * speed * (1 - m)
     moveRunner(runner, dt, speed)
     leanX += (pointerX - leanX) * Math.min(1, dt * 3)
     leanY += (pointerY - leanY) * Math.min(1, dt * 3)
 
-    // Camera with the lean toward the pointer, then the band's place and size on screen.
-    const camera = orbitCamera(azimuth + leanX * 0.25, Math.max(0.08, ELEVATION + leanY * 0.1))
-    const view = fitView(width, height, textBoxes(canvas, textElements))
+    // Measure the free space around the visible text. With the menu showing, that gives the
+    // overview; with the panel showing, it gives the zoomed-in centre. Each one is kept as it
+    // was while the other is on screen, so the flight in both directions has both ends.
+    const free = fitView(width, height, textBoxes(canvas, textElements))
+    if (zoomTarget === 0 || !overview) overview = free
+    if (zoomTarget === 1 || !zoomSpot) zoomSpot = free
+
+    // Blend the two cameras and the two views by m, then draw.
+    const far = orbitShot(azimuth + leanX * 0.25, Math.max(0.08, ELEVATION + leanY * 0.1))
+    const near = chaseShot(runner.distance, runner.v, phase)
+    const camera = aim(blendShots(far, near, m))
+    const view = blendView(overview, zoomSpot, width, height, m)
     if (view.focal > 20) drawBand(ctx, camera, view, phase, runner)
 
     // Film grain: new random offset every 3 frames (every 15 with reduce motion on).
@@ -75,12 +96,26 @@ export function startTrack(canvas, textElements) {
   }
 
   requestAnimationFrame(frame)
+
+  return {
+    // Flies the camera in behind the runner. lane (0 to 3) moves the runner to that lane;
+    // leave it out (for Contact) to keep the runner where it is.
+    zoomIn(lane) {
+      if (lane !== undefined) runner.lane = lane
+      zoomTarget = 1
+    },
+    // Flies the camera back out to the overview.
+    zoomOut() {
+      zoomTarget = 0
+    },
+  }
 }
 
-// Where the menu and the name are, measured from the canvas's top-left corner.
+// Where the visible text elements are, measured from the canvas's top-left corner.
+// Hidden ones (the panel in the overview, the menu while zoomed in) are left out.
 function textBoxes(canvas, elements) {
   const origin = canvas.getBoundingClientRect()
-  return elements.map((element) => {
+  return elements.filter((element) => !element.hidden).map((element) => {
     const box = element.getBoundingClientRect()
     return {
       left: box.left - origin.left,
