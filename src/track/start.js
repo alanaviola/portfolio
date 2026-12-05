@@ -2,7 +2,6 @@ import { orbitShot, chaseShot, blendShots, aim, blendView, ease, ELEVATION } fro
 import { fitView } from './layout.js'
 import { drawBand, makeGrain, drawGrain, GRAIN_STRENGTH } from './render.js'
 import { createRunner, moveRunner, setLane } from './runner.js'
-import { createStars, drawStars } from './stars.js'
 
 const SPIN = 0.2 // how fast the camera circles the band (radians per second)
 const TWIST = 0.1 // how fast the twist travels along the band
@@ -18,7 +17,6 @@ export function startTrack(canvas, textElements) {
   const grain = makeGrain()
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   const runner = createRunner()
-  const stars = createStars()
 
   let azimuth = 0.6 // where the overview camera starts on its circle
   let phase = 0 // how far the twist has travelled
@@ -74,15 +72,9 @@ export function startTrack(canvas, textElements) {
     // Measure the free space around the visible text. With the menu showing, that gives the
     // overview; with the panel showing, it gives the zoomed-in centre. Each one is kept as it
     // was while the other is on screen, so the flight in both directions has both ends.
-    const boxes = textBoxes(canvas, textElements)
-    const free = fitView(width, height, boxes)
+    const free = fitView(width, height, textBoxes(canvas, textElements))
     if (zoomTarget === 0 || !overview) overview = free
     if (zoomTarget === 1 || !zoomSpot) zoomSpot = free
-
-    // Glitter first, so the band and the runner always cover it. It fades to half
-    // strength as the camera flies in, stands still with "reduce motion" on,
-    // and never appears on top of the menu or the name (the same boxes as above).
-    drawStars(ctx, stars, width, height, now / 1000, 1 - 0.5 * m, reduceMotion.matches, boxes)
 
     // Blend the two cameras and the two views by m, then draw.
     const far = orbitShot(azimuth + leanX * 0.25, Math.max(0.08, ELEVATION + leanY * 0.1))
