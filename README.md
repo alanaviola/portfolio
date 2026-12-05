@@ -38,4 +38,4 @@ These are work in progress:
 
 ## How I built this
 
-I am learning to code while building this site. I build it step by step with Claude Code as a coding assistant: I decide what each step should do, Claude Code helps write the code and explains it, and I check the result before saving it. I can explain every part of it.
+
