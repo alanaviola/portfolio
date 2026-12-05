@@ -32,6 +32,6 @@ Open the address it prints (usually http://localhost:5173).
 
 These are work in progress:
 
-- **Strava analysis**: am I actually getting faster? My own runs, tested against weather, heart rate and the kind of run.
-- **Run planner**: suggests my next run from the weather, my free time, last week's form and my goal.
-- **Rocket launch map**: upcoming launches in your own time zone, where to watch them, and how likely they are to slip.
+- **Road to a Triathlon**: am I actually getting faster? My own runs, tested against weather, heart rate and the kind of run.
+- **Triathlon App**: suggests my next run from the weather, my free time, last week's form and my goal.
+- **Flight Weather App**: a go or no-go for student pilots from live aviation weather, and where around Zurich you can finish a licence fastest.
