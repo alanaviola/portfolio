@@ -4,7 +4,7 @@
 export const TAU = Math.PI * 2 // one full turn, in radians
 export const STRETCH_X = 1.35 // makes the loop oval, like a running track
 export const HALF_WIDTH = 0.44 // half the width of the track
-export const LANES = 4
+export const LANES = 5 // 01 Strava analysis, 02 Run planner, 03 Rocket launch map, 04 CV, 05 Contact
 export const SEGMENTS = 140 // how many tiles we cut the loop into, going around
 
 // Subtracts vector b from vector a: the arrow that points from b to a.

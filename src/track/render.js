@@ -4,6 +4,7 @@ import { runnerPlace, laneGlow, drawRunner } from './runner.js'
 
 const TRACK_COLOR = [0x24, 0x47, 0xb8] // #2447b8 as red, green, blue
 const GLOW_COLOR = [241, 207, 122] // #f1cf7a, the runner's gold
+const LANE_GOLD = 0.6 // the selected lane is the same gold, at 60% brightness, so it stays soft
 const LIGHT = [0.35, 0.3, 0.89] // the direction the light comes from
 const LANE_WIDTH = (HALF_WIDTH * 2) / LANES
 const GRAIN_SIZE = 160
@@ -35,7 +36,7 @@ export function drawBand(ctx, camera, view, phase, runner) {
         corners: [a, b, c, d],
         depth: (a[2] + b[2] + c[2] + d[2]) / 4,
         shade: 0.4 + 0.6 * Math.abs(dot(normal, LIGHT)),
-        glow: laneGlow(runner, u, j, view.zoom),
+        ...laneGlow(runner, u, j, view.zoom), // trail and highlight
         fog: fog((a[2] + b[2] + c[2] + d[2]) / 4, view.zoom),
       })
     }
@@ -63,14 +64,16 @@ function fog(depth, zoom) {
   return 1 - zoom + zoom * faded
 }
 
-// Paints one tile: blue, darker when it faces away from the light or is far away in the fog,
-// mixed with gold where the runner's trail or glow is, and with white lane lines along its
-// two long edges. Lines get thinner further away.
+// Paints one tile: blue, or soft gold on the selected lane while zoomed in, darker when it
+// faces away from the light or is far away in the fog. Then mixed with bright gold where the
+// runner's trail or glow is, and with white lane lines along its two long edges.
+// Lines get thinner further away.
 function drawTile(ctx, tile, focal) {
   const [a, b, c, d] = tile.corners
   const rgb = TRACK_COLOR.map((x, k) => {
-    const lit = x * tile.shade * tile.fog
-    return Math.round(lit + (GLOW_COLOR[k] - lit) * tile.glow * tile.fog)
+    const base = x + (GLOW_COLOR[k] * LANE_GOLD - x) * tile.highlight
+    const lit = base * tile.shade * tile.fog
+    return Math.round(lit + (GLOW_COLOR[k] - lit) * tile.trail * tile.fog)
   })
   const color = `rgb(${rgb.join(',')})`
 

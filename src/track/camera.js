@@ -7,6 +7,7 @@ const CHASE_BEHIND = 0.5 // chase camera: how far behind the runner (radians aro
 const CHASE_HEIGHT = 0.3 // chase camera: how high above the track surface
 const LOOK_AHEAD = 0.38 // chase camera: how far ahead of the runner it looks
 const LOOK_HEIGHT = 0.06 // chase camera: looks at a point just above the track
+const FOLLOW = 0.5 // chase camera: how much it moves sideways with the runner (1 = fully)
 const ZOOM_FOCAL = 0.85 // zoomed-in focal length, as a share of the shorter screen side
 
 // A "shot" describes a camera in three parts: where it stands (position), the point it
@@ -26,14 +27,18 @@ export function orbitShot(azimuth, elevation) {
   }
 }
 
-// The chase shot: a little behind the runner (u is how far it has run, v is its place
+// The chase shot: a little behind the runner (u is how far it has run, runnerV is its place
 // across the track), lifted off the surface along the surface normal, looking ahead along
 // the lane. Its "up" is the surface normal, so the camera rolls with the twist of the band.
-export function chaseShot(u, v, phase) {
+// The camera stands only halfway over to the runner's lane (FOLLOW) but looks along the
+// runner's own lane. So when the runner changes lane you see it cross the lane lines,
+// instead of the whole track sliding under it, and it never leaves the picture.
+export function chaseShot(u, runnerV, phase) {
+  const v = runnerV * FOLLOW
   const behind = pt(u - CHASE_BEHIND, v, phase)
   const behindUp = nrm(u - CHASE_BEHIND, v, phase)
-  const ahead = pt(u + LOOK_AHEAD, v, phase)
-  const runnerUp = nrm(u, v, phase)
+  const ahead = pt(u + LOOK_AHEAD, runnerV, phase)
+  const runnerUp = nrm(u, runnerV, phase)
   return {
     position: behind.map((x, k) => x + behindUp[k] * CHASE_HEIGHT),
     target: ahead.map((x, k) => x + runnerUp[k] * LOOK_HEIGHT),

@@ -4,32 +4,48 @@ import { project } from './camera.js'
 export const RUNNER_SPEED = 0.4 // how far around the loop per second (in radians of u)
 const SIZE = 1.3 // size factor from the mockup
 const ZOOM_SIZE = 0.95 // the runner is drawn a bit smaller when the camera is close
-const GLIDE = 3 // how quickly the runner glides sideways to a new lane
+const GLIDE_TIME = 0.8 // seconds the runner takes to glide sideways to a new lane
 const LEAN = 0.2 // forward lean of the body, as an angle
 const GOLD = '#f1cf7a'
 const GOLD_DARK = '#b9975a' // for the far-side arm and leg, so the figure looks 3D
+const LANE_WIDTH = (HALF_WIDTH * 2) / LANES
 
 // The furthest the runner (head included) can stick out above or below the track surface.
 // layout.js uses this so the runner never touches the menu or the name either.
 export const RUNNER_REACH = 0.2 * SIZE
 
 // Creates the runner. distance is how far it has run around the loop (it keeps growing:
-// one lap is 2π). Lanes are numbered 0 to 3, so lane 2 for people is lane 1 here.
-// v is where the runner is across the track right now; it glides toward its lane.
+// one lap is 2π). Lanes are numbered 0 to 4, so lane 01 for people is lane 0 here.
+// It starts in the middle lane, so every menu item sends it somewhere new.
+// v is where the runner is across the track right now. A glide moves v from glideFrom
+// to the middle of runner.lane; glide counts from 0 to 1 while that happens.
 export function createRunner() {
-  return { distance: 0, lane: 1, v: laneCentre(1) }
+  return { distance: 0, lane: 2, v: laneCentre(2), glideFrom: laneCentre(2), glide: 1 }
 }
 
-// Moves the runner forward, and a little sideways toward its lane if it has just changed lane.
-// speed is 1 normally and 0.2 with "reduce motion" on.
+// Sends the runner to a new lane: it starts gliding there from wherever it is now.
+// instant (with "reduce motion" on) puts it there straight away.
+export function setLane(runner, lane, instant) {
+  if (lane === runner.lane && !instant) return
+  runner.lane = lane
+  runner.glideFrom = runner.v
+  runner.glide = instant ? 1 : 0
+  if (instant) runner.v = laneCentre(lane)
+}
+
+// Moves the runner forward, and sideways if it is gliding to a new lane.
+// speed is 1 normally and 0.2 with "reduce motion" on. The glide always takes GLIDE_TIME,
+// with a smooth start and stop (the same S-curve as the camera flight).
 export function moveRunner(runner, dt, speed) {
   runner.distance += dt * RUNNER_SPEED * speed
-  runner.v += (laneCentre(runner.lane) - runner.v) * Math.min(1, dt * GLIDE)
+  runner.glide = Math.min(1, runner.glide + dt / GLIDE_TIME)
+  const s = runner.glide * runner.glide * (3 - 2 * runner.glide)
+  runner.v = runner.glideFrom + (laneCentre(runner.lane) - runner.glideFrom) * s
 }
 
 // The middle of a lane, as a value of v (how far across the track).
 function laneCentre(lane) {
-  return -HALF_WIDTH + ((lane + 0.5) * (HALF_WIDTH * 2)) / LANES
+  return -HALF_WIDTH + (lane + 0.5) * LANE_WIDTH
 }
 
 // Where the runner is right now and which way is up, forward and sideways for it.
@@ -44,28 +60,39 @@ export function runnerPlace(runner, phase) {
   return { position: pt(u, v, phase), up, forward, side: cross(up, forward) }
 }
 
-// How much gold to mix into one tile of the track (0 = none): a soft trail on the lane
-// behind the runner that fades out, and a faint glow on the lane just ahead.
-// zoom (0 to 1) changes the balance: up close the trail is softer and the glow ahead stronger.
-// Tiles are drawn for u from 0 to 2π. Where the loop closes, the band's half twist means
-// lane j carries on as lane 3 − j, so we use the mirrored lane on the other side of that seam.
+// How much gold one tile of the track gets, as two numbers from 0 (none) to 1:
+// - trail: a soft trail behind the runner that fades out, and a faint glow just ahead.
+//   zoom (0 to 1) changes the balance: up close the trail is softer and the glow ahead stronger.
+// - highlight: while zoomed in, the whole selected lane turns gold (render.js decides the colour).
+//
+// "The runner's lane" uses the runner's exact place across the track (v), not its lane
+// number, so while it glides the gold slides along with it: a tile counts fully when its
+// lane is right under the runner, partly when the runner is between lanes, not at all
+// when the runner is a whole lane or more away.
+//
+// Tiles are drawn for u from 0 to 2π. The band's half twist means that after one lap,
+// across-position v carries on as −v (lane j as lane 4 − j; the middle lane stays itself).
+// So the runner's v flips sign on odd laps, and flips again on the far side of the seam.
 export function laneGlow(runner, tileU, tileLane, zoom) {
-  const mirror = (lane) => LANES - 1 - lane
   const here = ((runner.distance % TAU) + TAU) % TAU // the runner's u within this lap
   const oddLap = Math.floor(runner.distance / TAU) % 2 === 1
-  const lane = oddLap ? mirror(runner.lane) : runner.lane // runner's lane in tile numbering
   const ahead = (tileU - here + TAU) % TAU // how far the tile is in front of the runner
   const behind = (here - tileU + TAU) % TAU // how far the tile is behind the runner
 
-  let glow = 0
-  if (ahead < 1.5 && tileLane === (tileU < here ? mirror(lane) : lane)) {
-    glow = (0.08 + 0.1 * zoom) * (1 - ahead / 1.5)
-  }
-  if (behind < 1.3 && tileLane === (tileU > here ? mirror(lane) : lane)) {
+  // Each tile is reached by going the shorter way round: ahead or behind the runner.
+  // If that way crosses the seam at u = 0, the lanes are mirrored there.
+  const acrossSeam = ahead <= behind ? tileU < here : tileU > here
+  const centre = oddLap !== acrossSeam ? -runner.v : runner.v
+  const onLane = Math.max(0, 1 - Math.abs(laneCentre(tileLane) - centre) / LANE_WIDTH)
+  if (onLane === 0) return { trail: 0, highlight: 0 }
+
+  let trail = 0
+  if (ahead < 1.5) trail = (0.08 + 0.1 * zoom) * (1 - ahead / 1.5)
+  if (behind < 1.3) {
     const strength = 0.32 * (1 - zoom) + 0.18 * zoom
-    glow = Math.max(glow, strength * Math.pow(1 - behind / 1.3, 1.6))
+    trail = Math.max(trail, strength * Math.pow(1 - behind / 1.3, 1.6))
   }
-  return glow
+  return { trail: trail * onLane, highlight: zoom * onLane }
 }
 
 // Where one leg is at this moment in the running cycle (p is the angle in the cycle).

@@ -1,7 +1,7 @@
 import { orbitShot, chaseShot, blendShots, aim, blendView, ease, ELEVATION } from './camera.js'
 import { fitView } from './layout.js'
 import { drawBand, makeGrain, drawGrain } from './render.js'
-import { createRunner, moveRunner } from './runner.js'
+import { createRunner, moveRunner, setLane } from './runner.js'
 
 const SPIN = 0.2 // how fast the camera circles the band (radians per second)
 const TWIST = 0.1 // how fast the twist travels along the band
@@ -98,10 +98,11 @@ export function startTrack(canvas, textElements) {
   requestAnimationFrame(frame)
 
   return {
-    // Flies the camera in behind the runner. lane (0 to 3) moves the runner to that lane;
-    // leave it out (for Contact) to keep the runner where it is.
+    // Flies the camera in behind the runner and sends the runner to a lane (0 to 4).
+    // The glide and the flight happen at the same time, so each menu item visibly
+    // arrives on its own lane. With "reduce motion" on, the runner jumps there instead.
     zoomIn(lane) {
-      if (lane !== undefined) runner.lane = lane
+      setLane(runner, lane, reduceMotion.matches)
       zoomTarget = 1
     },
     // Flies the camera back out to the overview.
