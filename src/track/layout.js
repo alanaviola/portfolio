@@ -32,36 +32,28 @@ function measureReach() {
 }
 
 // Decides where the band's centre goes and how big it is drawn (the "focal" length).
-// First choice is halfway down, and halfway across the free gap between the menu and the name.
-// If the text covers that spot (on phones), it tries the free space below or above the text
-// and picks whichever allows the biggest band.
-// The band is never bigger than in the mockup, and never touches the text.
+// Desktop: menu and name side by side, so the centre is halfway across the gap between them,
+// and halfway down the screen.
+// Phone: name above, menu below, so the centre is the middle of the screen across,
+// and halfway down the gap between them.
+// The band is then made as big as fits, never bigger than in the mockup, never touching the text.
 export function fitView(width, height, textBoxes) {
   if (!reach) reach = measureReach()
-  const bottom = Math.max(...textBoxes.map((box) => box.bottom))
-  const top = Math.min(...textBoxes.map((box) => box.top))
-  const cx = middleOfGap(width, textBoxes)
-  const spots = [
-    { cx, cy: height * 0.5 },
-    { cx, cy: (bottom + height) / 2 },
-    { cx, cy: top / 2 },
-  ]
-
-  let best = { ...spots[0], focal: largestFocal(spots[0], width, height, textBoxes) }
-  for (const spot of spots.slice(1)) {
-    const focal = largestFocal(spot, width, height, textBoxes)
-    if (focal > best.focal) best = { ...spot, focal }
+  const spot = {
+    cx: middleOfGap(textBoxes, 'left', 'right') ?? width / 2,
+    cy: middleOfGap(textBoxes, 'top', 'bottom') ?? height / 2,
   }
-  best.focal = Math.max(0, Math.min(width * 0.6, height * 1.05, best.focal))
-  return best
+  const focal = Math.min(width * 0.6, height * 1.05, largestFocal(spot, width, height, textBoxes))
+  return { ...spot, focal: Math.max(0, focal) }
 }
 
-// The point halfway between the right edge of the menu and the left edge of the name.
-// When they are stacked (on phones) there is no gap side by side, so we use 45% across.
-function middleOfGap(width, textBoxes) {
-  const gapStart = Math.min(...textBoxes.map((box) => box.right))
-  const gapEnd = Math.max(...textBoxes.map((box) => box.left))
-  return gapEnd > gapStart ? (gapStart + gapEnd) / 2 : width * 0.45
+// The middle of the empty gap between the text boxes in one direction
+// ('left', 'right' for across; 'top', 'bottom' for down).
+// Returns null when the boxes overlap in that direction, so there is no gap there.
+function middleOfGap(textBoxes, start, end) {
+  const gapStart = Math.min(...textBoxes.map((box) => box[end]))
+  const gapEnd = Math.max(...textBoxes.map((box) => box[start]))
+  return gapEnd > gapStart ? (gapStart + gapEnd) / 2 : null
 }
 
 // The biggest focal length at this spot that keeps the band inside the screen

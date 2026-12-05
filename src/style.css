@@ -80,17 +80,18 @@ body {
   color: #f5f2ea;
 }
 
-/* Narrow screens: name at the top, menu below it */
+/* Narrow screens: name at the top, menu at the bottom, band in the free middle */
 @media (max-width: 699px) {
   .hero {
     height: auto;
     min-height: 100vh;
+    min-height: 100svh; /* the visible height on phones, without the browser's address bar */
     box-sizing: border-box;
     flex-direction: column;
     align-items: flex-start;
-    justify-content: center;
+    justify-content: space-between;
     gap: 48px;
-    padding: 48px 5vw;
+    padding: 48px 5vw 56px;
   }
 
   .name {
