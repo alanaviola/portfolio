@@ -166,6 +166,11 @@ function updatePrediction() {
   const { time, low, high } = data.estimate
   const race = time * Math.pow(1 - rate(), data.raceDays / 30.4)
   $('.race-time').textContent = fmtTime(race)
+  // The assumption behind the big number, straight under it, from the slider and the data.
+  $('.race-assumption').textContent =
+    Number(slider.value) === 0
+      ? `if I don't improve from today's estimate of ${fmtTime(time)}`
+      : `if I improve ${slider.value}% per month from today's estimate of ${fmtTime(time)}`
   sliderValue.textContent = `${slider.value}%`
   slider.setAttribute('aria-valuetext', `${slider.value}% per month, race day ${fmtTime(race)}`)
   $('.panel-meta').textContent = `today: ${fmtTime(time)} · likely range ${fmtTime(low)} to ${fmtTime(high)}`

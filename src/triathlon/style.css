@@ -290,6 +290,14 @@ h3 {
   letter-spacing: -2px;
 }
 
+/* The assumption behind the race-day time, right under it */
+.race-assumption {
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #f5f2ea;
+}
+
 .panel-meta {
   margin: 8px 0 0;
   font-family: 'JetBrains Mono', monospace;
