@@ -1,0 +1,84 @@
+{
+  "first_run_date": "2026-08-16",
+  "last_run_date": "2026-11-27",
+  "filter": "full kilometres (distance_m >= 999), not standing still",
+  "pace_unit": "seconds per km; negative coefficients mean faster",
+  "model_all_runs": {
+    "rows": 200,
+    "runs": 34,
+    "r_squared": 0.054,
+    "coefficients": {
+      "weeks": {
+        "seconds_per_km": -2.15,
+        "ci_low": -7.47,
+        "ci_high": 3.17,
+        "unit": "seconds per km per week since my first run"
+      },
+      "avg_slope_pct": {
+        "seconds_per_km": 4.67,
+        "ci_low": -1.43,
+        "ci_high": 10.76,
+        "unit": "seconds per km per 1 % of slope"
+      },
+      "temperature_c": {
+        "seconds_per_km": 0.93,
+        "ci_low": -3.03,
+        "ci_high": 4.88,
+        "unit": "seconds per km per 1 °C warmer"
+      },
+      "km": {
+        "seconds_per_km": -0.65,
+        "ci_low": -5.24,
+        "ci_high": 3.94,
+        "unit": "seconds per km per kilometre further into the run"
+      }
+    }
+  },
+  "model_watch_with_heart_rate": {
+    "rows": 88,
+    "runs": 13,
+    "r_squared": 0.516,
+    "coefficients": {
+      "weeks": {
+        "seconds_per_km": 7.8,
+        "ci_low": -0.28,
+        "ci_high": 15.89,
+        "unit": "seconds per km per week since my first run"
+      },
+      "avg_slope_pct": {
+        "seconds_per_km": 7.94,
+        "ci_low": -0.27,
+        "ci_high": 16.16,
+        "unit": "seconds per km per 1 % of slope"
+      },
+      "temperature_c": {
+        "seconds_per_km": -0.72,
+        "ci_low": -5.62,
+        "ci_high": 4.17,
+        "unit": "seconds per km per 1 °C warmer"
+      },
+      "km": {
+        "seconds_per_km": 5.45,
+        "ci_low": 0.74,
+        "ci_high": 10.16,
+        "unit": "seconds per km per kilometre further into the run"
+      },
+      "avg_hr": {
+        "seconds_per_km": -3.99,
+        "ci_low": -5.62,
+        "ci_high": -2.36,
+        "unit": "seconds per km per 1 heartbeat per minute higher"
+      }
+    }
+  },
+  "meaning": [
+    "Across all runs, after allowing for slope, temperature and kilometre number, I got about 2.1 seconds per km faster each week, but the confidence interval (-7.5 to +3.2) includes zero, so I can't tell it apart from no change.",
+    "On watch runs, at the same heart rate, slope and temperature, I got about 7.8 seconds per km slower each week, but the confidence interval (-0.3 to +15.9) includes zero, so I can't tell it apart from no change.",
+    "Together the inputs explain 5% of the differences in pace across all runs and 52% on watch runs; the rest is things the data doesn't capture, such as how hard I meant to run that day."
+  ],
+  "limits": [
+    "The time span is short (16 Aug to 27 Nov 2026), so a weekly trend can easily be noise or a few good days.",
+    "Heart rate only exists for watch runs since 20 Oct, so model 2 rests on 13 runs and its answer is very uncertain.",
+    "Easy runs and hard runs are mixed together, and the model doesn't know which was which, so a change in how I trained can look like a change in fitness."
+  ]
+}
