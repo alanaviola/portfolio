@@ -1,6 +1,4 @@
-import { makeGrain, drawGrain } from '../track/render.js'
-
-const GRAIN_STRENGTH = 0.1 // the same strength as on the homepage
+import { makeGrain, drawGrain, GRAIN_STRENGTH } from '../track/render.js'
 
 // The homepage's film grain on a canvas behind the page: the same random grey dots,
 // faint, jumping to a new position every 3 frames (every 15 with "reduce motion" on).

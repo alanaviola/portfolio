@@ -8,6 +8,8 @@ const LANE_GOLD = 0.6 // the selected lane is the same gold, at 60% brightness, 
 const LIGHT = [0.35, 0.3, 0.89] // the direction the light comes from
 const LANE_WIDTH = (HALF_WIDTH * 2) / LANES
 const GRAIN_SIZE = 160
+// How visible the film grain is on every page (0.06 = 6%). Lower is smoother, higher is grainier.
+export const GRAIN_STRENGTH = 0.06
 
 // Draws the whole band with the runner on it. Three steps: project every tile corner to the
 // screen, sort the tiles (and the runner) from far to near, then paint them in that order so
@@ -117,7 +119,7 @@ export function makeGrain() {
   return grain
 }
 
-// Lays the grain over the whole canvas, faintly (strength 0.1 = 10% visible).
+// Lays the grain over the whole canvas, faintly (strength 0.06 = 6% visible).
 // Shifting it by a random offset now and then makes it flicker like film.
 export function drawGrain(ctx, grain, width, height, offsetX, offsetY, strength) {
   ctx.save()

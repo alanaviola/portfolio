@@ -1,12 +1,11 @@
 import { orbitShot, chaseShot, blendShots, aim, blendView, ease, ELEVATION } from './camera.js'
 import { fitView } from './layout.js'
-import { drawBand, makeGrain, drawGrain } from './render.js'
+import { drawBand, makeGrain, drawGrain, GRAIN_STRENGTH } from './render.js'
 import { createRunner, moveRunner, setLane } from './runner.js'
 
 const SPIN = 0.2 // how fast the camera circles the band (radians per second)
 const TWIST = 0.1 // how fast the twist travels along the band
 const FLIGHT = 2.2 // how quickly the camera flies between overview and chase (about one second)
-const GRAIN_STRENGTH = 0.1
 const REDUCED_SPEED = 0.2 // with "reduce motion" on, everything moves at 20% speed
 
 // Starts the animation on the canvas. textElements are the menu, the panel and the name;
