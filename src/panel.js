@@ -1,9 +1,7 @@
 // The zoom panel: clicking Projects, CV or Contact flies the camera in and swaps the menu
-// for a panel. Projects shows the three project lanes and a detail card; CV shows only the
-// CV card; Contact shows the contact card. "← back to the track" or Escape flies back out.
+// for a panel. Projects shows the three project lanes and a detail card; CV and Contact
+// show only their own card. "← back to the track" or Escape flies back out.
 // track is what startTrack() returned: { zoomIn(lane), zoomOut() }.
-
-const CV_LANE = '3' // the CV is the fourth lane on the track (numbered from 0)
 
 // Connects the menu, the panel and the keyboard to the track.
 export function setupPanel(track) {
@@ -26,17 +24,18 @@ export function setupPanel(track) {
   }
 
   // Opens the panel for a lane ("0" to "3") or for "contact", flies the camera in,
-  // and moves keyboard focus into the panel: to the selected project lane if there is one,
-  // otherwise to the back button. The lane list is hidden for the CV.
+  // and moves keyboard focus into the panel. The lane list only shows for the three
+  // projects (focus goes to the selected one); for CV and Contact it is hidden and focus
+  // goes to the back button.
   function openPanel(key) {
     showCard(key)
-    laneList.hidden = key === CV_LANE
+    const selected = laneButtons.find((button) => button.dataset.lane === key)
+    laneList.hidden = !selected
     menu.hidden = true
     panel.hidden = false
     hero.classList.add('zoomed')
     track.zoomIn(key === 'contact' ? undefined : Number(key))
-    const selected = laneButtons.find((button) => button.dataset.lane === key)
-    ;(selected && !laneList.hidden ? selected : back).focus()
+    ;(selected || back).focus()
   }
 
   // Closes the panel, flies the camera back out, and gives focus back to the menu.
