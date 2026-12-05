@@ -193,8 +193,22 @@ body {
   margin-bottom: 8px;
 }
 
+/* Links in the contact card: same colour as the card text, a thin underline, gold on hover */
+.card-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.22);
+  text-underline-offset: 4px;
+}
+
+.card-link:hover {
+  color: #f1cf7a;
+  text-decoration-color: #f1cf7a;
+}
+
 .back:focus-visible,
-.lane:focus-visible {
+.lane:focus-visible,
+.card-link:focus-visible {
   outline: 2px solid #f1cf7a;
   outline-offset: 2px;
 }
