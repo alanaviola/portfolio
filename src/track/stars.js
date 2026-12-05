@@ -6,7 +6,7 @@ export const STAR_COUNT = 40 // how many stars: change this number to get more o
 const COLOR = '245, 242, 234' // #f5f2ea as red, green, blue
 const PEAK_OPACITY = 0.9 // the brightest a star dot ever gets
 const GLINT_OPACITY = 0.5 // the brightest the cross-shaped glint ever gets
-const GLINT_SIZE = 1.8 // only stars at least this big (in pixels) get a glint
+const GLINT_SIZE = 1.2 // only stars at least this big (in pixels) get a glint
 const STILL_OPACITY = 0.3 // with "reduce motion" on, stars are still dots this bright
 const TAU = Math.PI * 2
 
@@ -18,7 +18,7 @@ export function createStars(count = STAR_COUNT) {
   return Array.from({ length: count }, () => ({
     x: Math.random(),
     y: Math.random(),
-    radius: 0.8 + Math.random() * 1.4, // 0.8 to 2.2 pixels
+    radius: 0.5 + Math.random() * 0.9, // 0.5 to 1.4 pixels
     speed: TAU / (12 + Math.random() * 12),
     start: Math.random() * TAU,
   }))
