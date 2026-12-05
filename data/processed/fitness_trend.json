@@ -71,14 +71,137 @@
       }
     }
   },
+  "model_months_vs_august": {
+    "rows": 200,
+    "runs": 34,
+    "r_squared": 0.164,
+    "coefficients": {
+      "avg_slope_pct": {
+        "seconds_per_km": 5.09,
+        "ci_low": -0.4,
+        "ci_high": 10.59,
+        "unit": "seconds per km per 1 % of slope"
+      },
+      "temperature_c": {
+        "seconds_per_km": 0.45,
+        "ci_low": -2.19,
+        "ci_high": 3.1,
+        "unit": "seconds per km per 1 °C warmer"
+      },
+      "km": {
+        "seconds_per_km": -0.52,
+        "ci_low": -4.33,
+        "ci_high": 3.29,
+        "unit": "seconds per km per kilometre further into the run"
+      },
+      "month_Sep": {
+        "seconds_per_km": -49.35,
+        "ci_low": -87.62,
+        "ci_high": -11.09,
+        "unit": "seconds per km in September than in August"
+      },
+      "month_Oct": {
+        "seconds_per_km": -76.4,
+        "ci_low": -109.93,
+        "ci_high": -42.87,
+        "unit": "seconds per km in October than in August"
+      },
+      "month_Nov": {
+        "seconds_per_km": -39.84,
+        "ci_low": -86.78,
+        "ci_high": 7.11,
+        "unit": "seconds per km in November than in August"
+      }
+    }
+  },
+  "model_pace_from_heart_rate": {
+    "rows": 88,
+    "runs": 13,
+    "r_squared": 0.47,
+    "coefficients": {
+      "avg_slope_pct": {
+        "seconds_per_km": 7.37,
+        "ci_low": -1.39,
+        "ci_high": 16.14,
+        "unit": "seconds per km per 1 % of slope"
+      },
+      "km": {
+        "seconds_per_km": 5.54,
+        "ci_low": 1.33,
+        "ci_high": 9.75,
+        "unit": "seconds per km per kilometre further into the run"
+      },
+      "avg_hr": {
+        "seconds_per_km": -3.71,
+        "ci_low": -5.56,
+        "ci_high": -1.85,
+        "unit": "seconds per km per 1 heartbeat per minute higher"
+      }
+    }
+  },
+  "heart_rate_distribution_bpm": {
+    "median": 163.2,
+    "p75": 170.1,
+    "p90": 172.1,
+    "p95": 173.0,
+    "max": 177.3
+  },
+  "hardest_runs_8km_plus": [
+    {
+      "date": "2026-11-18",
+      "distance_km": 14.0,
+      "avg_hr": 167.7,
+      "pace_s": 395.1
+    },
+    {
+      "date": "2026-10-27",
+      "distance_km": 10.0,
+      "avg_hr": 167.5,
+      "pace_s": 361.1
+    },
+    {
+      "date": "2026-10-24",
+      "distance_km": 8.0,
+      "avg_hr": 164.0,
+      "pace_s": 389.4
+    }
+  ],
+  "predicted_flat_10km": [
+    {
+      "heart_rate_percentile": 75,
+      "heart_rate": 170.1,
+      "time_s": 3847,
+      "interval_low_s": 2926,
+      "interval_high_s": 4767
+    },
+    {
+      "heart_rate_percentile": 90,
+      "heart_rate": 172.1,
+      "time_s": 3774,
+      "interval_low_s": 2851,
+      "interval_high_s": 4697
+    },
+    {
+      "heart_rate_percentile": 95,
+      "heart_rate": 173.0,
+      "time_s": 3742,
+      "interval_low_s": 2818,
+      "interval_high_s": 4666
+    }
+  ],
   "meaning": [
     "Across all runs, after allowing for slope, temperature and kilometre number, I got about 2.1 seconds per km faster each week, but the confidence interval (-7.5 to +3.2) includes zero, so I can't tell it apart from no change.",
     "On watch runs, at the same heart rate, slope and temperature, I got about 7.8 seconds per km slower each week, but the confidence interval (-0.3 to +15.9) includes zero, so I can't tell it apart from no change.",
-    "Together the inputs explain 5% of the differences in pace across all runs and 52% on watch runs; the rest is things the data doesn't capture, such as how hard I meant to run that day."
+    "Together the inputs explain 5% of the differences in pace across all runs and 52% on watch runs; the rest is things the data doesn't capture, such as how hard I meant to run that day.",
+    "Compared with August, after allowing for slope, temperature and kilometre number, I was: September 49 s/km faster, October 76 s/km faster, November 40 s/km faster; see the confidence intervals before reading a pattern into this.",
+    "At my 90th percentile heart rate (172), the model expects a flat 10 km in about 1:02:54, but one real race could land anywhere from 47:31 to 1:18:17."
   ],
   "limits": [
     "The time span is short (16 Aug to 27 Nov 2026), so a weekly trend can easily be noise or a few good days.",
-    "Heart rate only exists for watch runs since 20 Oct, so model 2 rests on 13 runs and its answer is very uncertain.",
-    "Easy runs and hard runs are mixed together, and the model doesn't know which was which, so a change in how I trained can look like a change in fitness."
+    "Heart rate only exists for watch runs since 20 Oct, so models 2 and 4 rest on 13 runs and their answers are very uncertain.",
+    "Easy runs and hard runs are mixed together, and the model doesn't know which was which, so a change in how I trained can look like a change in fitness.",
+    "Each month is compared with August, which has only 6 runs, so every month comparison inherits August's uncertainty.",
+    "The 10 km prediction assumes I can hold that heart rate for the whole distance; only 2 watch runs were 10 km or longer, and a high heart rate measured over single training kilometres may not be sustainable for a race.",
+    "The 10 km interval is the one-kilometre interval times 10. That is right if a run's kilometres are all fast or all slow together, and a bit too wide if they vary on their own."
   ]
 }
