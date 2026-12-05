@@ -31,7 +31,13 @@ def main():
     distance = table["distance_m"].replace(0, np.nan)
     table["pace_min_per_100m"] = (table["moving_time_s"] / 60 / (distance / 100)).round(2)
 
-    # Step 4: oldest swim first, save, and print a short report.
+    # Step 4: mark swims whose numbers can't be trusted, so charts can leave them out.
+    # - Pace slower than 3 min per 100 m: on 11 and 14 October the watch probably kept
+    #   running during breaks, so the moving time is far too long (my usual pace is about 2).
+    # - 0 metres: on 5 November no distance was recorded, so there is no pace at all.
+    table["exclude"] = (table["pace_min_per_100m"] > 3) | (table["distance_m"] == 0)
+
+    # Step 5: oldest swim first, save, and print a short report.
     table = table.sort_values("date")
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(OUT_PATH, index=False)

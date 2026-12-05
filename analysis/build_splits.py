@@ -153,29 +153,39 @@ def main():
             filename = run["Filename"]
             try:
                 points = read_recording(zip_file, filename)
-                if len(points) < 2:
-                    raise ValueError("fewer than two usable points")
+                if len(points) < 2 or points["distance"].iloc[-1] <= 0:
+                    raise ValueError("fewer than two usable points or no distance")
             except Exception as error:  # keep going, but remember what failed
                 problems.append(f"{filename}: {error}")
                 continue
             runs_read += 1
 
-            # Step 3: cut the run into kilometres and add the run's details to each row.
+            # Step 3: GPS wobble makes the distance from the file too long or too short.
+            # Stretch or shrink every distance in this run by the same factor, so the
+            # run's total equals Strava's official distance ("Distance.1", in metres).
+            official_m = run["Distance.1"]
+            points["distance"] = points["distance"] * official_m / points["distance"].iloc[-1]
+
+            # Remember where the data came from: GPX files are phone GPS, FIT files are the watch.
+            source = "gps" if ".gpx" in filename else "watch"
+
+            # Step 4: cut the run into kilometres and add the run's details to each row.
             # Temperature comes from Strava's weather lookup (the watch recorded none).
             date = pd.to_datetime(run["Activity Date"], format="%b %d, %Y, %I:%M:%S %p").date()
             for piece in cut_into_pieces(points):
                 all_rows.append({"activity_id": run["Activity ID"], "date": date,
-                                 **piece, "temperature_c": run["Weather Temperature"]})
+                                 **piece, "temperature_c": run["Weather Temperature"],
+                                 "source": source})
 
-    # Step 4: build the table, oldest run first, and flag kilometres where I was standing still.
+    # Step 5: build the table, oldest run first, and flag kilometres where I was standing still.
     splits = pd.DataFrame(all_rows).sort_values(["date", "activity_id", "km"])
     splits["standing_still"] = splits["pace_min_per_km"] > STANDING_PACE
 
-    # Step 5: safety check: no GPS coordinates or names may end up in the file.
+    # Step 6: safety check: no GPS coordinates or names may end up in the file.
     forbidden = {"lat", "lon", "latitude", "longitude", "position", "name", "location"}
     assert not any(word in col.lower() for col in splits.columns for word in forbidden)
 
-    # Step 6: save the result and print a short report.
+    # Step 7: save the result and print a short report.
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     splits.to_csv(OUT_PATH, index=False)
 
