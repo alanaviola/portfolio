@@ -32,17 +32,19 @@ function measureReach() {
 }
 
 // Decides where the band's centre goes and how big it is drawn (the "focal" length).
-// First choice is 45% across and 50% down. If the text covers that spot (on phones),
-// it tries the free space below or above the text and picks whichever allows the biggest band.
+// First choice is halfway down, and halfway across the free gap between the menu and the name.
+// If the text covers that spot (on phones), it tries the free space below or above the text
+// and picks whichever allows the biggest band.
 // The band is never bigger than in the mockup, and never touches the text.
 export function fitView(width, height, textBoxes) {
   if (!reach) reach = measureReach()
   const bottom = Math.max(...textBoxes.map((box) => box.bottom))
   const top = Math.min(...textBoxes.map((box) => box.top))
+  const cx = middleOfGap(width, textBoxes)
   const spots = [
-    { cx: width * 0.45, cy: height * 0.5 },
-    { cx: width * 0.45, cy: (bottom + height) / 2 },
-    { cx: width * 0.45, cy: top / 2 },
+    { cx, cy: height * 0.5 },
+    { cx, cy: (bottom + height) / 2 },
+    { cx, cy: top / 2 },
   ]
 
   let best = { ...spots[0], focal: largestFocal(spots[0], width, height, textBoxes) }
@@ -52,6 +54,14 @@ export function fitView(width, height, textBoxes) {
   }
   best.focal = Math.max(0, Math.min(width * 0.6, height * 1.05, best.focal))
   return best
+}
+
+// The point halfway between the right edge of the menu and the left edge of the name.
+// When they are stacked (on phones) there is no gap side by side, so we use 45% across.
+function middleOfGap(width, textBoxes) {
+  const gapStart = Math.min(...textBoxes.map((box) => box.right))
+  const gapEnd = Math.max(...textBoxes.map((box) => box.left))
+  return gapEnd > gapStart ? (gapStart + gapEnd) / 2 : width * 0.45
 }
 
 // The biggest focal length at this spot that keeps the band inside the screen
