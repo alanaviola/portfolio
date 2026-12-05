@@ -1,0 +1,408 @@
+/* Road to a Triathlon: sizes and colours from the approved mockup. */
+body {
+  margin: 0;
+  background: #000;
+  color: #f5f2ea;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+a {
+  color: #f5f2ea;
+}
+
+a:hover {
+  color: #f1cf7a;
+}
+
+button {
+  font: inherit;
+}
+
+/* The same film grain as the homepage, behind everything, on a canvas that fills the screen */
+.grain {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.page {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 36px 5vw 96px;
+}
+
+.home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  text-decoration: none;
+}
+
+.kicker {
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #f1cf7a;
+}
+
+.intro {
+  margin-top: 56px;
+  animation: rise 1.2s ease both;
+}
+
+h1 {
+  margin: 14px 0 0;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(44px, 6.4vw, 100px);
+  line-height: 0.95;
+  letter-spacing: -2px;
+}
+
+.lead {
+  margin: 24px 0 0;
+  max-width: 560px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #cfcabd;
+}
+
+h2 {
+  margin: 0;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 34px;
+  letter-spacing: -0.5px;
+}
+
+.current {
+  margin-top: 88px;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 72px;
+  margin-top: 28px;
+}
+
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 64px;
+  line-height: 1;
+  color: #f1cf7a;
+}
+
+.stat-label {
+  margin-top: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #a8a49a;
+}
+
+.chart-head {
+  margin-top: 56px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 24px;
+}
+
+h3 {
+  margin: 0;
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 22px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #a8a49a;
+}
+
+.key {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+/* The first chart, with room for the label that opens over a dot */
+.chart-wrap {
+  position: relative;
+  margin-top: 16px;
+}
+
+.chart-km {
+  display: block;
+  width: 100%;
+  height: 440px;
+  cursor: crosshair;
+  touch-action: pan-y; /* a finger can still scroll the page up and down over the chart */
+}
+
+.dot-label {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, calc(-100% - 14px));
+  padding: 6px 10px;
+  background: #050505;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.dot-label[hidden] {
+  display: none;
+}
+
+.summary {
+  margin: 20px 0 0;
+  max-width: 720px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.gold {
+  color: #f1cf7a;
+}
+
+.predict {
+  margin-top: 72px;
+}
+
+.predict-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 28px 32px;
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
+  color: #f5f2ea;
+  text-align: left;
+  cursor: pointer;
+}
+
+.predict-open .kicker {
+  display: block;
+}
+
+.predict-title {
+  display: block;
+  margin-top: 6px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(36px, 5vw, 72px);
+  letter-spacing: -1.5px;
+}
+
+.predict-arrow {
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 40px;
+  color: #f1cf7a;
+}
+
+.limits {
+  margin-top: 72px;
+}
+
+.limits ul {
+  margin: 20px 0 0;
+  padding-left: 20px;
+  max-width: 720px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #cfcabd;
+}
+
+/* The prediction panel: almost the whole screen, scrolls inside if it doesn't fit */
+.panel {
+  position: fixed;
+  inset: 3vh 3vw;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  box-sizing: border-box;
+  padding: 28px 32px;
+  background: #050505;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 6px;
+  color: #f5f2ea;
+  overflow: auto;
+  animation: rise 0.6s ease both;
+}
+
+.panel[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Nothing in the panel gets squeezed: if it doesn't fit, the panel scrolls instead */
+.panel > * {
+  flex-shrink: 0;
+}
+
+.panel::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.panel-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.race-time {
+  margin-top: 8px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(48px, 7vw, 104px);
+  line-height: 1;
+  letter-spacing: -2px;
+}
+
+.panel-meta {
+  margin: 8px 0 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #a8a49a;
+}
+
+.panel-compare {
+  margin: 12px 0 0;
+  max-width: 620px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #cfcabd;
+}
+
+.panel-close {
+  min-height: 44px;
+  padding: 0 18px;
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  color: #f5f2ea;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.chart-predict {
+  display: block;
+  width: 100%;
+  flex: 1;
+  min-height: 300px;
+}
+
+.rate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-height: 44px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #a8a49a;
+}
+
+.rate input {
+  width: min(320px, 100%);
+  min-height: 44px;
+  margin: 0;
+  accent-color: #f1cf7a;
+  cursor: pointer;
+}
+
+.rate output {
+  min-width: 3em;
+  font-size: 13px;
+  color: #f1cf7a;
+}
+
+.panel-note {
+  margin: 0;
+  max-width: 760px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #a8a49a;
+}
+
+.predict-open:hover,
+.panel-close:hover {
+  border-color: #f1cf7a;
+}
+
+.home:focus-visible,
+.predict-open:focus-visible,
+.panel-close:focus-visible,
+.chart-km:focus-visible,
+.rate input:focus-visible {
+  outline: 2px solid #f1cf7a;
+  outline-offset: 4px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+}
+
+/* Phones: a shorter first chart and a bit less padding in the panel */
+@media (max-width: 699px) {
+  .chart-km {
+    height: 340px;
+  }
+
+  .panel {
+    padding: 20px;
+  }
+
+  .predict-open {
+    padding: 24px 20px;
+  }
+
+  .predict-arrow {
+    font-size: 28px;
+  }
+}

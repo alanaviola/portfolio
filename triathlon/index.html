@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Road to a Triathlon · Alana Viola</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&family=Syne:wght@500;600;700;800&display=swap"
+    />
+  </head>
+  <body>
+    <canvas class="grain" aria-hidden="true"></canvas>
+
+    <div class="page">
+      <a class="home" href="/">← Alana Viola</a>
+
+      <header class="intro rise">
+        <p class="kicker">01 · data analysis · work in progress</p>
+        <h1>Road to a<br />Triathlon</h1>
+        <p class="lead">
+          An Olympic distance triathlon in summer 2027. This page follows my training with my own
+          data.
+        </p>
+      </header>
+
+      <section class="current">
+        <h2>Current data</h2>
+        <div class="stats">
+          <div><div class="stat-num" data-stat="runs"></div><div class="stat-label">runs</div></div>
+          <div>
+            <div class="stat-num" data-stat="kilometres"></div>
+            <div class="stat-label">kilometres</div>
+          </div>
+          <div><div class="stat-num" data-stat="swims"></div><div class="stat-label">swims</div></div>
+        </div>
+
+        <div class="chart-head">
+          <h3>Every kilometre since <span data-text="first-month"></span></h3>
+          <div class="legend">
+            <span><span class="key" style="background: #5b7be0"></span>phone</span>
+            <span><span class="key" style="background: #f1cf7a"></span>watch</span>
+            <span><span class="key" style="background: #f5f2ea"></span>monthly average</span>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas class="chart-km" role="img" tabindex="0"></canvas>
+          <div class="dot-label" role="status" aria-live="polite" hidden></div>
+        </div>
+        <p class="summary"></p>
+      </section>
+
+      <section class="predict">
+        <button type="button" class="predict-open">
+          <span>
+            <span class="kicker">race day · <span data-text="race-day"></span></span>
+            <span class="predict-title">Prediction</span>
+          </span>
+          <span class="predict-arrow" aria-hidden="true">→</span>
+        </button>
+      </section>
+
+      <section class="limits">
+        <h2>Limits</h2>
+        <ul></ul>
+      </section>
+    </div>
+
+    <dialog class="panel rise" aria-label="Prediction">
+      <div class="panel-top">
+        <div>
+          <p class="kicker">my 10 km on race day · scenario, not a forecast</p>
+          <div class="race-time"></div>
+          <p class="panel-meta"></p>
+          <p class="panel-compare"></p>
+        </div>
+        <button type="button" class="panel-close">close ✕</button>
+      </div>
+      <canvas
+        class="chart-predict"
+        role="img"
+        aria-label="Chart of my estimated 10 km time from today to race day"
+      ></canvas>
+      <div class="rate">
+        <label for="rate">improvement per month</label>
+        <input id="rate" type="range" min="0" max="3" step="0.5" value="0" />
+        <output for="rate">0%</output>
+      </div>
+      <p class="panel-note">
+        This is a fresh 10 km. In a triathlon it comes after a 1.5 km swim and 40 km on the bike,
+        and I have no data for that yet.
+      </p>
+    </dialog>
+
+    <script type="module" src="/src/triathlon/main.js"></script>
+  </body>
+</html>
