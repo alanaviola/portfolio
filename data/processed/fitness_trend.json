@@ -6,7 +6,6 @@
   "model_all_runs": {
     "rows": 200,
     "runs": 34,
-    "r_squared": 0.054,
     "coefficients": {
       "weeks": {
         "seconds_per_km": -2.15,
@@ -32,12 +31,12 @@
         "ci_high": 3.94,
         "unit": "seconds per km per kilometre further into the run"
       }
-    }
+    },
+    "r_squared": 0.054
   },
   "model_watch_with_heart_rate": {
     "rows": 88,
     "runs": 13,
-    "r_squared": 0.516,
     "coefficients": {
       "weeks": {
         "seconds_per_km": 7.8,
@@ -69,12 +68,12 @@
         "ci_high": -2.36,
         "unit": "seconds per km per 1 heartbeat per minute higher"
       }
-    }
+    },
+    "r_squared": 0.516
   },
   "model_months_vs_august": {
     "rows": 200,
     "runs": 34,
-    "r_squared": 0.164,
     "coefficients": {
       "avg_slope_pct": {
         "seconds_per_km": 5.09,
@@ -112,32 +111,34 @@
         "ci_high": 7.11,
         "unit": "seconds per km in November than in August"
       }
-    }
+    },
+    "r_squared": 0.164
   },
   "model_pace_from_heart_rate": {
     "rows": 88,
     "runs": 13,
-    "r_squared": 0.47,
     "coefficients": {
       "avg_slope_pct": {
-        "seconds_per_km": 7.37,
-        "ci_low": -1.39,
-        "ci_high": 16.14,
+        "seconds_per_km": 5.11,
+        "ci_low": -1.15,
+        "ci_high": 11.36,
         "unit": "seconds per km per 1 % of slope"
       },
       "km": {
-        "seconds_per_km": 5.54,
-        "ci_low": 1.33,
-        "ci_high": 9.75,
+        "seconds_per_km": 7.92,
+        "ci_low": 3.25,
+        "ci_high": 12.6,
         "unit": "seconds per km per kilometre further into the run"
       },
       "avg_hr": {
-        "seconds_per_km": -3.71,
-        "ci_low": -5.56,
-        "ci_high": -1.85,
+        "seconds_per_km": -3.84,
+        "ci_low": -5.08,
+        "ci_high": -2.61,
         "unit": "seconds per km per 1 heartbeat per minute higher"
       }
-    }
+    },
+    "between_run_sd_s_per_km": 25.0,
+    "within_run_sd_s_per_km": 40.1
   },
   "heart_rate_distribution_bpm": {
     "median": 163.2,
@@ -168,33 +169,69 @@
   ],
   "predicted_flat_10km": [
     {
-      "heart_rate_percentile": 75,
-      "heart_rate": 170.1,
-      "time_s": 3847,
-      "interval_low_s": 2926,
-      "interval_high_s": 4767
+      "heart_rate": 168,
+      "time_s": 3944,
+      "interval_low_s": 3301,
+      "interval_high_s": 4588
     },
     {
-      "heart_rate_percentile": 90,
-      "heart_rate": 172.1,
-      "time_s": 3774,
-      "interval_low_s": 2851,
-      "interval_high_s": 4697
+      "heart_rate": 170,
+      "time_s": 3867,
+      "interval_low_s": 3220,
+      "interval_high_s": 4514
     },
     {
-      "heart_rate_percentile": 95,
-      "heart_rate": 173.0,
-      "time_s": 3742,
-      "interval_low_s": 2818,
-      "interval_high_s": 4666
+      "heart_rate": 172,
+      "time_s": 3791,
+      "interval_low_s": 3139,
+      "interval_high_s": 4442
     }
   ],
+  "check_27_oct_10km": {
+    "date": "2026-10-27",
+    "distance_km": 10.0,
+    "actual_time_s": 3611,
+    "actual_avg_hr": 167.5,
+    "actual_avg_slope_pct": -1.22,
+    "predicted_time_s": 3963,
+    "predicted_interval_s": [
+      3321,
+      4606
+    ],
+    "difference_s": -352,
+    "predicted_without_this_run_s": 4014,
+    "difference_without_this_run_s": -403
+  },
+  "straight_line_check": {
+    "all_watch_km": {
+      "rows": 88,
+      "runs": 13,
+      "seconds_per_km_per_bpm": -3.84,
+      "ci_low": -5.08,
+      "ci_high": -2.61
+    },
+    "hr_155_or_more": {
+      "rows": 61,
+      "runs": 10,
+      "seconds_per_km_per_bpm": -5.46,
+      "ci_low": -7.97,
+      "ci_high": -2.94
+    },
+    "bend_at_155": {
+      "change_in_seconds_per_km_per_bpm": -3.92,
+      "ci_low": -8.06,
+      "ci_high": 0.21,
+      "clear": false
+    }
+  },
   "meaning": [
     "Across all runs, after allowing for slope, temperature and kilometre number, I got about 2.1 seconds per km faster each week, but the confidence interval (-7.5 to +3.2) includes zero, so I can't tell it apart from no change.",
     "On watch runs, at the same heart rate, slope and temperature, I got about 7.8 seconds per km slower each week, but the confidence interval (-0.3 to +15.9) includes zero, so I can't tell it apart from no change.",
     "Together the inputs explain 5% of the differences in pace across all runs and 52% on watch runs; the rest is things the data doesn't capture, such as how hard I meant to run that day.",
     "Compared with August, after allowing for slope, temperature and kilometre number, I was: September 49 s/km faster, October 76 s/km faster, November 40 s/km faster; see the confidence intervals before reading a pattern into this.",
-    "At my 90th percentile heart rate (172), the model expects a flat 10 km in about 1:02:54, but one real race could land anywhere from 47:31 to 1:18:17."
+    "At heart rate 170, the model expects a flat 10 km in about 1:04:27, but one real race at that effort could land anywhere from 53:40 to 1:15:14.",
+    "On 27 Oct I ran 10 km in 1:00:11 at heart rate 168, 5:52 faster than the flat prediction; the route averaged -1.2 % slope, which a flat prediction leaves out.",
+    "Above heart rate 155 the link between heart rate and pace is not clearly different from below it, so with this little data a straight line can't be ruled out, but it can't be confirmed either."
   ],
   "limits": [
     "The time span is short (16 Aug to 27 Nov 2026), so a weekly trend can easily be noise or a few good days.",
@@ -202,6 +239,7 @@
     "Easy runs and hard runs are mixed together, and the model doesn't know which was which, so a change in how I trained can look like a change in fitness.",
     "Each month is compared with August, which has only 6 runs, so every month comparison inherits August's uncertainty.",
     "The 10 km prediction assumes I can hold that heart rate for the whole distance; only 2 watch runs were 10 km or longer, and a high heart rate measured over single training kilometres may not be sustainable for a race.",
-    "The 10 km interval is the one-kilometre interval times 10. That is right if a run's kilometres are all fast or all slow together, and a bit too wide if they vary on their own."
+    "The random intercept assumes a good or bad day shifts every kilometre of a run by the same amount, and the 10 km interval assumes the remaining kilometre-to-kilometre wobble is independent; if bad kilometres come in streaks, the interval is too narrow.",
+    "The 2026-10-27 check is a single run, so it can reveal a big miss but cannot prove the model is right."
   ]
 }
