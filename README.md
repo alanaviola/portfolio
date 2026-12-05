@@ -35,7 +35,3 @@ These are work in progress:
 - **Strava analysis**: am I actually getting faster? My own runs, tested against weather, heart rate and the kind of run.
 - **Run planner**: suggests my next run from the weather, my free time, last week's form and my goal.
 - **Rocket launch map**: upcoming launches in your own time zone, where to watch them, and how likely they are to slip.
-
-## How I built this
-
-
